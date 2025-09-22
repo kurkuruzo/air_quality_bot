@@ -15,3 +15,6 @@ logging.basicConfig(
 BOT_TOKEN = os.environ["BOT_TOKEN"]
 IQAIR_API_KEY = os.environ["IQAIR_API_KEY"]
 IQAIR_API_URL = "https://api.airvisual.com/v2" 
+
+# AQICN API configuration
+AQICN_API_TOKEN = os.environ.get("AQICN_API_TOKEN", "")

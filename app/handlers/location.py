@@ -4,9 +4,10 @@ from aiogram import types, F
 from aiogram.types import Message, ReplyKeyboardMarkup, KeyboardButton, ReplyKeyboardRemove
 from aiogram.fsm.context import FSMContext
 
-from app.services.air_quality import get_nearest_station_data, AirQualityData
-from app.utils.formatting import format_air_quality_message
+from app.services.aqicn_air_quality import AqicnAirQualityService, AqicnAirQualityData
+from app.utils.formatting import format_aqicn_air_quality_message
 from app.handlers.commands import AirQualityStates
+from app.config.config import AQICN_API_TOKEN
 
 # Location handler
 async def process_location(message: Message, state: FSMContext) -> None:
@@ -36,14 +37,17 @@ async def process_location(message: Message, state: FSMContext) -> None:
     lat: float = message.location.latitude
     lon: float = message.location.longitude
     
+    # Initialize the aqicn service
+    aqicn_service = AqicnAirQualityService(AQICN_API_TOKEN)
+    
     # Get air quality data
-    air_quality_data: Optional[AirQualityData] = await get_nearest_station_data(lat, lon)
+    air_quality_data: Optional[AqicnAirQualityData] = await aqicn_service.get_geolocalized_feed(lat, lon)
     
     if air_quality_data:
         logging.info("Air quality data received successfully")
         # Send a new message with the results
         await processing_msg.edit_text(
-            format_air_quality_message(air_quality_data), 
+            format_aqicn_air_quality_message(air_quality_data), 
             parse_mode="HTML"
         )
     else:
